@@ -1,0 +1,57 @@
+name: publish
+# Publicación con "trusted publishing" (OIDC): no se guardan tokens.
+# - Manual (workflow_dispatch): elige testpypi o pypi.
+# - Al publicar un release en GitHub: sube a PyPI.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      destino:
+        description: "testpypi o pypi"
+        required: true
+        default: testpypi
+        type: choice
+        options: [testpypi, pypi]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build twine pytest pandas && pip install -e . && pytest -q
+      - run: python -m build && twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+  testpypi:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.destino == 'testpypi'
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+  pypi:
+    needs: build
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.destino == 'pypi')
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aptologia"
+version = "0.1.0"
+description = "Cliente de Python para los datos abiertos de vivienda de Aptología: precios de arriendo y venta de 22 países en pandas."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Aptología", email = "mauro@aptologia.com" }]
+keywords = ["vivienda", "arriendo", "alquiler", "real estate", "housing", "open data", "datos abiertos", "latinoamerica", "colombia", "pandas", "proptech"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Natural Language :: Spanish",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = ["pandas>=1.5"]
+
+[project.optional-dependencies]
+hf = ["datasets>=2.14"]
+parquet = ["pyarrow>=12"]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://www.aptologia.com"
+Datos = "https://www.aptologia.com/estudios/catalogo"
+"Documentación" = "https://github.com/elbroker/aptologia-py#readme"
+Repositorio = "https://github.com/elbroker/aptologia-py"
+"Datasets en Hugging Face" = "https://huggingface.co/aptologia"
+"Datasets en Kaggle" = "https://www.kaggle.com/aptologia"
+
+[project.scripts]
+aptologia = "aptologia.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aptologia"]
+
+[tool.pytest.ini_options]
+markers = ["network: pruebas que usan la red (aptologia.com)"]
+addopts = "-m 'not network'"
